@@ -116,6 +116,32 @@
     margin-bottom:18px;
   }
 
+  label.batch-label{
+    display:block;
+    font-size:13px;
+    color:var(--muted);
+    margin-bottom:6px;
+  }
+  select#batchSelect{
+    width:100%;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13.5px;
+    color:var(--ink);
+    background:var(--panel-2);
+    border:1px solid var(--grid);
+    border-radius:7px;
+    padding:9px 10px;
+    margin-bottom:12px;
+    cursor:pointer;
+    appearance:none;
+    -webkit-appearance:none;
+    background-image:linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position:calc(100% - 16px) center, calc(100% - 11px) center;
+    background-size:5px 5px, 5px 5px;
+    background-repeat:no-repeat;
+  }
+  select#batchSelect:focus-visible{ outline:2px solid var(--blue); outline-offset:2px; }
+
   .actions{ display:flex; flex-direction:column; gap:8px; margin-bottom:4px; }
   button.act{
     font-family:'IBM Plex Sans', sans-serif;
@@ -128,9 +154,37 @@
     transition:transform .08s, background .15s;
   }
   button.act:active{ transform:scale(0.98); }
-  #draw1{ background:var(--amber); color:#1A1305; border-color:var(--amber); }
-  #draw100{ background:var(--panel-2); color:var(--ink); }
+  #drawBtn{ background:var(--amber); color:#1A1305; border-color:var(--amber); }
   #resetBtn{ background:transparent; color:var(--muted); border-color:var(--grid); }
+
+  .ad-panel{
+    margin-top:18px;
+    padding-top:14px;
+    border-top:1px dashed var(--grid);
+  }
+  .ad-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin:0 0 8px;
+    opacity:0.7;
+  }
+  .ad-slot{
+    background:var(--panel-2);
+    border:1px dashed var(--grid);
+    border-radius:7px;
+    min-height:250px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--muted);
+    font-size:11px;
+    font-family:'IBM Plex Mono', monospace;
+    text-align:center;
+    padding:8px;
+  }
 
   .charts{ display:flex; flex-direction:column; gap:14px; }
   .chart-panel h2{
@@ -190,10 +244,36 @@
       <label class="n-label">n per sample <span id="nVal">5</span></label>
       <input type="range" id="nSlider" min="2" max="50" value="5" step="1">
 
+      <label class="batch-label">Samples per draw</label>
+      <select id="batchSelect">
+        <option value="1">1</option>
+        <option value="10">10</option>
+        <option value="50">50</option>
+        <option value="100">100</option>
+      </select>
+
       <div class="actions">
-        <button class="act" id="draw1">Draw 1 sample</button>
-        <button class="act" id="draw100">Draw 100 samples</button>
+        <button class="act" id="drawBtn">Draw sample(s)</button>
         <button class="act" id="resetBtn">Reset board</button>
+      </div>
+
+      <div class="ad-panel">
+        <p class="ad-label">Advertisement</p>
+        <div class="ad-slot" id="adSlot"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1372721502356087"
+     crossorigin="anonymous"></script>
+<!-- h%P -->
+<ins class="adsbygoogle"
+     style="display:block"
+     data-ad-client="ca-pub-1372721502356087"
+     data-ad-slot="4948984007"
+     data-ad-format="auto"
+     data-full-width-responsive="true"></ins>
+<script>
+     (adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+          <!-- Ad unit placeholder: drop your ad network's script/ins tag here -->
+          300 &#215; 250 ad slot
+        </div>
       </div>
     </div>
 
@@ -241,8 +321,8 @@
   const nSlider = document.getElementById('nSlider');
   const nVal = document.getElementById('nVal');
   const shapeGrid = document.getElementById('shapeGrid');
-  const draw1Btn = document.getElementById('draw1');
-  const draw100Btn = document.getElementById('draw100');
+  const drawBtn = document.getElementById('drawBtn');
+  const batchSelect = document.getElementById('batchSelect');
   const resetBtn = document.getElementById('resetBtn');
 
   const statPop = document.getElementById('statPop');
@@ -511,14 +591,23 @@
     });
   }
 
-  function drawHundred(){
-    for(let i=0;i<100;i++){
+  function drawBatch(count){
+    for(let i=0;i<count;i++){
       sampleMeans.push(sampleOneMean());
     }
     flashUntil = performance.now()+280;
     updateStats();
     drawSampling();
     setTimeout(drawSampling, 300);
+  }
+
+  function handleDraw(){
+    const count = parseInt(batchSelect.value, 10);
+    if(count === 1){
+      drawOne();
+    } else {
+      drawBatch(count);
+    }
   }
 
   // events
@@ -539,8 +628,7 @@
     updateStats();
   });
 
-  draw1Btn.addEventListener('click', drawOne);
-  draw100Btn.addEventListener('click', drawHundred);
+  drawBtn.addEventListener('click', handleDraw);
   resetBtn.addEventListener('click', resetSamplingDist);
 
   // init
